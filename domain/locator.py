@@ -53,21 +53,21 @@ def resolve(conn, issue, page):
         return {'status':'manual','reason':'splice_loss','strip':None,'pixel':None,'reel_revision':reel['revision']}
     alternatives = candidates(conn, callmark, frame)
     for strip in alternatives:
-        ruler = get_live(conn,strip)
+        ruler = get_live(conn, strip)
         if ruler is None:
             continue
-        start = strip['first_frame']; stop = strip['last_frame']
-        if not start <= frame <= stop:
+        # 折痕条带只信任挂尺覆盖的那一整边；另一边的版面留给人工定位。
+        if not ruler['cover_first_frame'] <= frame <= ruler['cover_last_frame']:
             continue
-        at = round(ruler['intercept'] + ruler['slope']*frame)
+        at = round(ruler['intercept'] + ruler['slope'] * frame)
         if 0 <= at <= strip['pixels']:
-            return {'status':'verified','pixel':at,'strip':strip['strip'],
-                    'edition':ruler['edition'],'strip_revision':strip['revision'],
-                    'reel_revision':reel['revision']}
+            return {'status': 'verified', 'pixel': at, 'strip': strip['strip'],
+                    'edition': ruler['edition'], 'strip_revision': strip['revision'],
+                    'reel_revision': reel['revision']}
     reason = 'uncalibrated' if alternatives else 'not_scanned'
     match = alternatives[0] if alternatives else None
-    return {'status':'manual','reason':reason, 'strip':match['strip'] if match else None,
-            'reel_revision':reel['revision'], 'rough_pixel':regular_projection(match,frame) if match else None}
+    return {'status': 'manual', 'reason': reason, 'strip': match['strip'] if match else None,
+            'reel_revision': reel['revision'], 'rough_pixel': regular_projection(match, frame) if match else None}
 
 
 def locate_page(conn, body, role):

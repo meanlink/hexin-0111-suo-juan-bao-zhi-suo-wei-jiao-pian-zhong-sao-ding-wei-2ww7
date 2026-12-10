@@ -18,9 +18,11 @@ HTTP 先 `POST /session` 取得短期令牌，然后将 JSON 发送给 `POST /co
 
 ## 业务操作
 
-- 三角色均可用 `reels-on-shelf`、`reel-record`、`reel-gaps`、`strip-history`、`strip-record`、`strips-by-pass`、`marker-list`、`inspect-ruler`、`issue-pages`、`locate-page`、`caption-lookup`、`inspect-locate`、`rescan-queue`、`rescan-record`、`station-instructions`。
-- 操作员和管理员可用 `record-break`、`capture-strip`、`read-marker`、`ruler-variants`、`ruler-audit`、`catalog-page`、`locate-log`、`plan-rescan`。
+- 三角色均可用 `reels-on-shelf`、`reel-record`、`reel-gaps`、`strip-history`、`strip-record`、`strips-by-pass`、`marker-list`、`inspect-ruler`、`strip-handover`、`issue-pages`、`locate-page`、`caption-lookup`、`inspect-locate`、`rescan-queue`、`rescan-record`、`station-instructions`。
+- 操作员和管理员可用 `record-break`、`capture-strip`、`read-marker`、`record-crease`、`ruler-variants`、`ruler-audit`、`catalog-page`、`locate-log`、`plan-rescan`。
 - 管理员专用 `register-reel`、`withdraw-reel`、`reject-strip`、`fit-ruler`、`issue-rescan`、`reconcile-rescans`。
+
+校尺残差与容差统一换算到每英寸 400 点的基准尺度，同一段胶片在不同扫描精度下核准结论一致，残差恰好压线（等于容差）按合格处理。有折痕的条带先 `record-crease` 登记折痕所在两帧之间，再按 `side`（`left`/`right`）分别校尺；机台同一时刻只挂一把尺，`strip-handover` 按条带返回在用边覆盖的整段帧范围，另一边的版面留给人工定位。段外晚到的尺标不影响在用尺；段内补到超差读数时原尺立即失效、定位拒绝沿用，但交班仍能查到上次核准的帧段。
 
 [值班交接](docs/shift.md)列出工作流、业务规则和故障分支。实例数据放在 `fixtures/day.json`，业务处理位于 `domain/`，`runtime/` 提供本地 HTTP、授权、审计与 SQLite WAL，`tests/` 包含回归测试。
 

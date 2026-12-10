@@ -212,7 +212,7 @@ class LocalOperationsTests(ScenarioCase):
             services.snapshot()
         snapshot=Path(self.db).with_name('latest.snapshot')
         self.assertTrue(snapshot.is_file())
-        with closing(storage.connect(snapshot)) as restored, closing(storage.connect(self.db)) as main_db:
+        with closing(storage.connect(snapshot, pooled=False)) as restored, closing(storage.connect(self.db)) as main_db:
             self.assertEqual(restored.execute('PRAGMA quick_check').fetchone()[0],'ok')
             self.assertEqual(list(restored.iterdump()),list(main_db.iterdump()))
 
@@ -278,14 +278,14 @@ class LocalOperationsTests(ScenarioCase):
         with patch.dict(os.environ, {'SERVICE_DATABASE':str(self.db)}):
             services.snapshot()
             snapshot=Path(self.db).with_name('latest.snapshot')
-            with closing(storage.connect(snapshot)) as conn:
+            with closing(storage.connect(snapshot, pooled=False)) as conn:
                 self.assertEqual(conn.execute('SELECT count(*) FROM service_events').fetchone()[0],0)
             _, command, role, body, _, fields=load()['scenario'][0]
             actual=self.call(command,body,role)
             for field,value in fields.items():
                 self.assertEqual(actual[field],value)
             services.snapshot()
-        with closing(storage.connect(snapshot)) as conn:
+        with closing(storage.connect(snapshot, pooled=False)) as conn:
             events=conn.execute('SELECT operation,role FROM service_events').fetchall()
             self.assertEqual([tuple(row) for row in events],[(command,role)])
 
